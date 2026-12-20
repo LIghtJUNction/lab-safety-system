@@ -5,7 +5,7 @@ use axum::{
     body::{Body, to_bytes},
     http::{Method, Request, StatusCode, header},
 };
-use sqlx::{Executor, PgPool, postgres::PgPoolOptions};
+use sqlx::{AssertSqlSafe, PgPool, postgres::PgPoolOptions};
 use tokio::sync::{Mutex, RwLock};
 use tower::ServiceExt;
 use uuid::Uuid;
@@ -43,8 +43,10 @@ pub(crate) async fn test_app_with_federated_secret(
         .max_connections(1)
         .connect(&database_url)
         .await?;
-    admin_pool
-        .execute(format!(r#"create schema "{schema}""#).as_str())
+    // The identifier is generated exclusively from a fixed prefix and a UUID.
+    // PostgreSQL does not support bind parameters for CREATE SCHEMA identifiers.
+    sqlx::query(AssertSqlSafe(format!(r#"create schema "{schema}""#)))
+        .execute(&admin_pool)
         .await?;
 
     let search_path = schema.clone();
@@ -53,8 +55,9 @@ pub(crate) async fn test_app_with_federated_secret(
         .after_connect(move |connection, _| {
             let search_path = search_path.clone();
             Box::pin(async move {
-                connection
-                    .execute(format!(r#"set search_path to "{search_path}""#).as_str())
+                sqlx::query("select set_config('search_path', $1, false)")
+                    .bind(search_path)
+                    .execute(connection)
                     .await?;
                 Ok(())
             })

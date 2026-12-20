@@ -12,7 +12,7 @@ pub async fn connect(database_url: &str) -> anyhow::Result<PgPool> {
 
 pub async fn migrate(pool: &PgPool) -> anyhow::Result<()> {
     for statement in MIGRATIONS {
-        sqlx::query(statement).execute(pool).await?;
+        sqlx::query(*statement).execute(pool).await?;
     }
     Ok(())
 }

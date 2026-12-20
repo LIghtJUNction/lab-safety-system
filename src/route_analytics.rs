@@ -111,7 +111,7 @@ pub(crate) async fn dashboard_stats(
     .await?
     .get("count");
     Ok(Json(DashboardStats {
-        regulation_count: table_count(&state.pool, "regulations").await?,
+        regulation_count: regulation_count(&state.pool).await?,
         incident_count,
         training_count,
         equipment_count,
@@ -173,7 +173,7 @@ pub(crate) async fn hazard_analytics(
     }))
 }
 
-async fn count_buckets(pool: &PgPool, sql: &str) -> Result<Vec<CountBucket>, ApiError> {
+async fn count_buckets(pool: &PgPool, sql: &'static str) -> Result<Vec<CountBucket>, ApiError> {
     let rows = sqlx::query(sql).fetch_all(pool).await?;
     Ok(rows
         .into_iter()
@@ -282,7 +282,10 @@ async fn count_hazard_buckets(
         .collect())
 }
 
-async fn table_count(pool: &PgPool, table: &'static str) -> Result<i64, ApiError> {
-    let sql = format!("select count(*)::bigint as count from {table}");
-    Ok(sqlx::query(&sql).fetch_one(pool).await?.get("count"))
+async fn regulation_count(pool: &PgPool) -> Result<i64, ApiError> {
+    Ok(
+        sqlx::query_scalar("select count(*)::bigint from regulations")
+            .fetch_one(pool)
+            .await?,
+    )
 }
