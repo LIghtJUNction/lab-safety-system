@@ -72,4 +72,13 @@ jobs:
           if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes --title "$GITHUB_REF_NAME"
           fi
-          gh release upload "$GITHUB_REF_NAME" "$archive" "${archive}.sha256" --clobber
+          # A retry may complete a partial release, but never replace existing bytes.
+          for asset in "$archive" "${archive}.sha256"; do
+            expected="sha256:$(sha256sum "$asset" | cut -d' ' -f1)"
+            actual=$(gh release view "$GITHUB_REF_NAME" --json assets --jq ".assets[] | select(.name == \"${asset}\") | .digest // \"unknown\"")
+            if [[ -n "$actual" ]]; then
+              test "$actual" = "$expected" || { echo "Existing asset differs: $asset" >&2; exit 1; }
+            else
+              gh release upload "$GITHUB_REF_NAME" "$asset"
+            fi
+          done

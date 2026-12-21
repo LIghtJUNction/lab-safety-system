@@ -13,6 +13,10 @@
 - 后端功能与前端对接文档：[`docs/backend-api.md`](./docs/backend-api.md)
 - 前后端开发与联调协作指南：[`docs/collaboration-guide.md`](./docs/collaboration-guide.md)
 
+## 版本更新
+
+- v0.2.2：升级 SQLx 至 0.9.1、移除未使用的 RSA 依赖，精简数据库驱动特性；CI 新增独立 PostgreSQL 18 服务，实际执行数据库集成测试。
+
 ## 功能范围
 
 - 多实验室管理：实验室主数据、实验室成员关系、实验室内角色
