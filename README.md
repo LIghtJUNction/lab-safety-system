@@ -68,8 +68,11 @@ docker compose -f docker-compose.integrated.yml exec app \
 
 ### Arch Linux（AUR）
 
+预编译发布版 [lab-safety-system-bin](https://aur.archlinux.org/packages/lab-safety-system-bin) 与开发版 [lab-safety-system-git](https://aur.archlinux.org/packages/lab-safety-system-git) 二选一：
+
 ```bash
-paru -S lab-safety-system-git
+paru -S lab-safety-system-bin
+# 或跟随开发分支：paru -S lab-safety-system-git
 sudo lab-safety-system-setup   # 配 PostgreSQL、写 env、启动服务、创建 admin
 ```
 
